@@ -1,57 +1,185 @@
-import React from 'react';
-import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { Link, Tabs } from 'expo-router';
-import { Pressable } from 'react-native';
-
-import Colors from '@/constants/Colors';
-import { useColorScheme } from '@/components/useColorScheme';
-import { useClientOnlyValue } from '@/components/useClientOnlyValue';
-
-// You can explore the built-in icon families and icons on the web at https://icons.expo.fyi/
-function TabBarIcon(props: {
-  name: React.ComponentProps<typeof FontAwesome>['name'];
-  color: string;
-}) {
-  return <FontAwesome size={28} style={{ marginBottom: -3 }} {...props} />;
-}
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Link, Tabs, useFocusEffect, useRouter } from "expo-router";
+import {
+  Heart,
+  LogOut,
+  Newspaper,
+  PenSquare,
+  Search,
+  User,
+} from "lucide-react-native";
+import React, { useState } from "react";
+import { Platform, Pressable, Text, View } from "react-native";
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const [user, setUser] = useState<any>();
+  const router = useRouter();
+  const [showMenu, setShowMenu] = useState(false);
+
+  const checkUser = async () => {
+    const data = await AsyncStorage.getItem("user");
+    setUser(data ? JSON.parse(data) : null);
+  };
+
+  useFocusEffect(
+    React.useCallback(() => {
+      checkUser();
+    }, []),
+  );
+
+  const handleLogout = async () => {
+    await AsyncStorage.removeItem("user");
+    setUser(null);
+    setShowMenu(false);
+    router.replace("/");
+  };
+
+  const renderHeaderRight = () => (
+    <View className="flex-row items-center mr-4 z-50">
+      <Link href="/search" asChild>
+        <Pressable className="p-2 active:scale-90">
+          <Search size={24} color="#0f172a" />
+        </Pressable>
+      </Link>
+      {user ? (
+        <View className="relative">
+          <Pressable
+            onPress={() => setShowMenu(!showMenu)}
+            className="ml-2 bg-beLogRed w-9 h-9 rounded-full items-center justify-center shadow-sm"
+          >
+            <Text className="text-white font-black text-sm">
+              {user.name?.charAt(0)}
+            </Text>
+          </Pressable>
+          {showMenu && (
+            <View
+              className="absolute right-0 top-11 bg-white border border-slate-900 rounded-2xl w-32 py-2 shadow-xl"
+              style={{ zIndex: 999 }}
+            >
+              <Pressable
+                onPress={handleLogout}
+                className="flex-row items-center justify-center space-x-2 py-2 active:bg-slate-50"
+              >
+                <LogOut size={16} color="#ef4444" />
+                <Text className="text-red-500 font-bold text-xs uppercase tracking-tighter">
+                  Logout
+                </Text>
+              </Pressable>
+            </View>
+          )}
+        </View>
+      ) : (
+        <Link href="/login" asChild>
+          <Pressable className="ml-2 bg-slate-900 px-4 py-1.5 rounded-full active:scale-95">
+            <Text className="text-white text-[11px] font-black uppercase tracking-widest">
+              Join
+            </Text>
+          </Pressable>
+        </Link>
+      )}
+    </View>
+  );
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        // Disable the static render of the header on web
-        // to prevent a hydration error in React Navigation v6.
-        headerShown: useClientOnlyValue(false, true),
-      }}>
+        tabBarActiveTintColor: "#f92743",
+        tabBarInactiveTintColor: "#94a3b8",
+        tabBarShowLabel: false,
+        headerRight: renderHeaderRight,
+        tabBarStyle: {
+          backgroundColor: "#f5f3ea",
+          borderTopWidth: 0.5,
+          borderTopColor: "#f5f3ea",
+          height: Platform.OS === "ios" ? 88 : 68,
+          paddingTop: 10,
+          elevation: 0,
+          shadowOpacity: 0,
+        },
+        headerStyle: {
+          backgroundColor: "#f5f3ea",
+          borderBottomWidth: 0.5,
+          borderBottomColor: "#f5f3ea",
+        },
+        headerTitleAlign: "left",
+        headerTitle: () => (
+          <Text className="text-2xl font-bold text-slate-900 tracking-tighter">
+            Be Log<Text className="text-beLogRed">.</Text>
+          </Text>
+        ),
+      }}
+    >
+      {/* 1. ANA SAYFA (FEED) */}
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Tab One',
-          tabBarIcon: ({ color }) => <TabBarIcon name="code" color={color} />,
-          headerRight: () => (
-            <Link href="/modal" asChild>
-              <Pressable>
-                {({ pressed }) => (
-                  <FontAwesome
-                    name="info-circle"
-                    size={25}
-                    color={Colors[colorScheme ?? 'light'].text}
-                    style={{ marginRight: 15, opacity: pressed ? 0.5 : 1 }}
-                  />
-                )}
-              </Pressable>
-            </Link>
+          tabBarIcon: ({ color, focused }) => (
+            <View className={focused ? "border-b-2 border-beLogRed pb-1" : ""}>
+              <Newspaper size={26} color={color} />
+            </View>
           ),
         }}
       />
+
+      {/* 2. FAVORİLERİM */}
       <Tabs.Screen
-        name="two"
+        name="favorites"
         options={{
-          title: 'Tab Two',
-          tabBarIcon: ({ color }) => <TabBarIcon name="code" color={color} />,
+          tabBarIcon: ({ color, focused }) => (
+            <View className={focused ? "border-b-2 border-beLogRed pb-1" : ""}>
+              <Heart size={26} color={color} />
+            </View>
+          ),
+          headerTitle: () => (
+            <Text className="text-2xl font-bold text-slate-900 tracking-tighter">
+              Be Log<Text className="text-beLogRed">.</Text>
+            </Text>
+          ),
+        }}
+      />
+
+      {/* 3. EDİTÖR (YAZI OLUŞTUR) */}
+      <Tabs.Screen
+        name="editor"
+        listeners={{
+          tabPress: (e) => {
+            if (!user) {
+              // 💡 Kullanıcı yoksa tab geçişini engelle ve yönlendir
+              e.preventDefault();
+              router.push("/login");
+            }
+          },
+        }}
+        options={{
+          tabBarIcon: ({ color, focused }) => (
+            <View
+              className={`p-2 rounded-xl ${focused ? "bg-beLogRed" : "bg-slate-900"}`}
+            >
+              <PenSquare size={24} color="white" />
+            </View>
+          ),
+          headerTitle: () => (
+            <Text className="text-2xl font-bold text-slate-900 tracking-tighter">
+              Be Log<Text className="text-beLogRed">.</Text>
+            </Text>
+          ),
+        }}
+      />
+
+      {/* 4. PROFİL */}
+      <Tabs.Screen
+        name="profile"
+        options={{
+          tabBarIcon: ({ color, focused }) => (
+            <View className={focused ? "border-b-2 border-beLogRed pb-1" : ""}>
+              <User size={26} color={color} />
+            </View>
+          ),
+          headerTitle: () => (
+            <Text className="text-2xl font-bold text-slate-900 tracking-tighter">
+              Be Log<Text className="text-beLogRed">.</Text>
+            </Text>
+          ),
         }}
       />
     </Tabs>
