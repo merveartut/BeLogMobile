@@ -1,7 +1,10 @@
+///home/merve/BeLogMobile/app/(tabs)/_layout.tsx
+
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Link, Tabs, useFocusEffect, useRouter } from "expo-router";
 import {
   Heart,
+  Languages,
   LogOut,
   Newspaper,
   PenSquare,
@@ -9,12 +12,22 @@ import {
   User,
 } from "lucide-react-native";
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Platform, Pressable, Text, View } from "react-native";
 
 export default function TabLayout() {
   const [user, setUser] = useState<any>();
   const router = useRouter();
   const [showMenu, setShowMenu] = useState(false);
+
+  const { t, i18n } = useTranslation();
+
+  const toggleLanguage = async () => {
+    const newLang = i18n.language === "tr" ? "en" : "tr";
+    await i18n.changeLanguage(newLang);
+    // Menüyü kapatmak istersen:
+    setShowMenu(false);
+  };
 
   const checkUser = async () => {
     const data = await AsyncStorage.getItem("user");
@@ -56,6 +69,16 @@ export default function TabLayout() {
               className="absolute right-0 top-11 bg-white border border-slate-900 rounded-2xl w-32 py-2 shadow-xl"
               style={{ zIndex: 999 }}
             >
+              {/* Dil Değiştirme Butonu */}
+              <Pressable
+                onPress={toggleLanguage}
+                className="flex-row items-center px-4 py-3 border-b border-slate-100 active:bg-slate-50"
+              >
+                <Languages size={16} color="#0f172a" />
+                <Text className="ml-3 text-slate-900 font-bold text-xs uppercase tracking-tighter">
+                  {i18n.language === "tr" ? "English" : "Türkçe"}
+                </Text>
+              </Pressable>
               <Pressable
                 onPress={handleLogout}
                 className="flex-row items-center justify-center space-x-2 py-2 active:bg-slate-50"
@@ -124,6 +147,15 @@ export default function TabLayout() {
       {/* 2. FAVORİLERİM */}
       <Tabs.Screen
         name="favorites"
+        listeners={{
+          tabPress: (e) => {
+            if (!user) {
+              // 💡 Kullanıcı yoksa tab geçişini engelle ve yönlendir
+              e.preventDefault();
+              router.push("/login");
+            }
+          },
+        }}
         options={{
           tabBarIcon: ({ color, focused }) => (
             <View className={focused ? "border-b-2 border-beLogRed pb-1" : ""}>
@@ -169,6 +201,15 @@ export default function TabLayout() {
       {/* 4. PROFİL */}
       <Tabs.Screen
         name="profile"
+        listeners={{
+          tabPress: (e) => {
+            if (!user) {
+              // 💡 Kullanıcı yoksa tab geçişini engelle ve yönlendir
+              e.preventDefault();
+              router.push("/login");
+            }
+          },
+        }}
         options={{
           tabBarIcon: ({ color, focused }) => (
             <View className={focused ? "border-b-2 border-beLogRed pb-1" : ""}>

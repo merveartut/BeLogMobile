@@ -3,6 +3,7 @@ import PostList from "@/components/PostList";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   SafeAreaView,
@@ -12,8 +13,10 @@ import {
 } from "react-native";
 
 export default function HomeScreen() {
-  const [posts, setPosts] = useState([]);
+  const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const { t, i18n } = useTranslation();
 
   const fetchPosts = async () => {
     try {
@@ -63,7 +66,7 @@ export default function HomeScreen() {
         {popularPosts.length > 0 && <PopularPosts posts={popularPosts} />}
 
         <Text className="text-[12px] font-black text-slate-400 uppercase tracking-[4px] mt-6 -mb-2">
-          Latest Stories
+          {t("latestPosts")}
         </Text>
 
         {loading ? (

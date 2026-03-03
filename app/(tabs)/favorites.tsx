@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Heart } from "lucide-react-native";
 import React, { useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   RefreshControl,
@@ -18,6 +19,7 @@ export default function FavoritesScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [user, setUser] = useState<any>(null);
   const router = useRouter();
+  const { t } = useTranslation();
 
   const fetchFavorites = async () => {
     try {
@@ -95,7 +97,7 @@ export default function FavoritesScreen() {
       <View className="p-5">
         <View className="mb-6">
           <Text className="text-3xl font-black text-slate-900 tracking-tighter uppercase italic">
-            SAVED <Text className="text-beLogRed">STORIES</Text>
+            {t("saved")} <Text className="text-beLogRed">{t("posts")}</Text>
           </Text>
           <View className="h-1 w-12 bg-slate-900 mt-1" />
         </View>
@@ -105,7 +107,7 @@ export default function FavoritesScreen() {
         ) : (
           <View className="py-20 items-center">
             <Text className="text-slate-400 font-serif italic text-center">
-              Henüz kalbine dokunan bir hikaye bulamadın mı?
+              {t("noSavedPosts")}
             </Text>
           </View>
         )}

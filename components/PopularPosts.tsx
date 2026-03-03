@@ -1,6 +1,7 @@
 import { Href, Link } from "expo-router";
 import { Star } from "lucide-react-native";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import {
   Dimensions,
   Image,
@@ -13,6 +14,8 @@ import {
 const { width } = Dimensions.get("window");
 
 export default function PopularPosts({ posts }: { posts: any[] }) {
+  const { t } = useTranslation();
+
   // HTML etiketlerini temizleme fonksiyonu
   const stripHtml = (html: string) => {
     if (!html) return "";
@@ -36,8 +39,8 @@ export default function PopularPosts({ posts }: { posts: any[] }) {
     <View className="mt-8 mb-4">
       {/* Header Section aynı */}
       <View className="px-5 mb-5">
-        <Text className="text-3xl font-black text-slate-900 tracking-tighter uppercase italic">
-          MOST <Text className="text-beLogRed">LOVED</Text>
+        <Text className="text-3xl font-black text-slate-900 tracking-tighter italic">
+          {t("most")} <Text className="text-beLogRed">{t("loved")}</Text>
         </Text>
         <View className="h-1 w-20 bg-slate-900 mt-1" />
       </View>

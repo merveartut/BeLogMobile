@@ -11,7 +11,7 @@ import {
   Italic,
   List,
   Save,
-  X, // Hashtag silmek için ikon
+  X,
 } from "lucide-react-native";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -34,10 +34,9 @@ export default function BeLogNotesEditor() {
   const webViewRef = useRef<WebView>(null);
   const scrollViewRef = useRef<ScrollView>(null);
 
-  // State Yönetimi
   const [title, setTitle] = useState("");
-  const [tagInput, setTagInput] = useState(""); // Hashtag giriş alanı
-  const [tags, setTags] = useState<string[]>([]); // Eklenen hashtag listesi
+  const [tagInput, setTagInput] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
   const [contentHtml, setContentHtml] = useState("");
   const [activeStyles, setActiveStyles] = useState<string[]>([]);
   const [webViewHeight, setWebViewHeight] = useState(500);
@@ -111,30 +110,22 @@ export default function BeLogNotesEditor() {
 
   // Hashtag Ekleme Fonksiyonu
   const handleAddTag = () => {
-    // Kilit aktifse veya input boşsa işlem yapma
-    if (isAddingTag.current || !tagInput.trim()) return;
-
-    // Kilidi devreye sok
-    isAddingTag.current = true;
-
-    // 1. İşlenecek metni al ve temizle (Başındaki # işaretlerini uçur)
+    // 1. İşlenecek metni al ve Başındaki # işaretlerini uçur
     const cleanTag = tagInput.trim().replace(/^#+/, "");
 
     // 2. Eğer metin listede yoksa ekle
     if (cleanTag) {
       setTags((prev) => {
-        if (prev.includes(cleanTag)) return prev; // Mükerrer kontrolü
+        if (prev.includes(cleanTag)) return prev;
         return [...prev, cleanTag];
       });
     }
 
-    // 3. Inputu sıfırla ve kilidi kısa süre sonra aç
+    // 3. Inputu sıfırla
     setTagInput("");
-    setTimeout(() => {
-      isAddingTag.current = false;
-    }, 100);
   };
 
+  //Yüklenen görselleri cloudda tutuyoruz
   const CLOUDINARY_URL =
     "https://api.cloudinary.com/v1_1/ddzadcflo/image/upload";
   const UPLOAD_PRESET = "belogImages";
@@ -142,7 +133,7 @@ export default function BeLogNotesEditor() {
   const insertImage = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images"],
-      quality: 0.4, // 💡 Boyutu küçülttük
+      quality: 0.4,
       allowsEditing: true, // Kullanıcıya kırpma şansı vererek gereksiz piksellerden kurtulabiliriz
     });
 
@@ -150,7 +141,7 @@ export default function BeLogNotesEditor() {
       setIsSaving(true);
 
       try {
-        // 💡 ÇÖZÜM: Base64 yerine Blob (Dosya) olarak gönderim
+        // Base64 yerine Blob (Dosya) olarak gönderim
         const fileUri = result.assets[0].uri;
         const formData = new FormData();
 
@@ -333,7 +324,7 @@ export default function BeLogNotesEditor() {
         console.error("Server Hatası:", responseData);
         throw new Error(responseData?.message || "Sunucu veriyi kabul etmedi.");
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Kayıt hatası detayı:", error);
       Alert.alert(
         "Eyvah!",
@@ -423,7 +414,6 @@ export default function BeLogNotesEditor() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Title & Hashtag Area */}
         <View className="bg-beLogBeige p-6 border-b border-slate-100">
           <TextInput
             multiline
@@ -462,7 +452,7 @@ export default function BeLogNotesEditor() {
               className="text-sm font-medium text-beLogRed py-1 border-b border-zinc-400"
               value={tagInput}
               onChangeText={(text) => {
-                // 💡 ÇÖZÜM: Boşluk karakterini burada yakala ve handleAddTag'i çağır
+                // Boşluk karakterini burada yakala ve handleAddTag'i çağır
                 if (text.endsWith(" ")) {
                   handleAddTag();
                 } else {

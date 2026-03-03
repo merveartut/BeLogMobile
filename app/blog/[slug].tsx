@@ -8,6 +8,7 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import * as Sharing from "expo-sharing";
 import { ArrowLeft, Copy, Edit2, Instagram, Share2 } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Alert,
@@ -34,10 +35,12 @@ export default function BlogDetail() {
   const [loading, setLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState<any>(null);
   const insets = useSafeAreaInsets();
-  const [isCapturing, setIsCapturing] = useState(false); // 💡 Fotoğraf çekiliyor mu?
+  const [isCapturing, setIsCapturing] = useState(false);
   const storyCardRef = useRef(null);
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const [showShareMenu, setShowShareMenu] = useState(false);
+
+  const { t } = useTranslation();
 
   useEffect(() => {
     const loadPost = async () => {
@@ -505,8 +508,7 @@ export default function BlogDetail() {
                 tagsStyles={tagsStyles as any}
                 classesStyles={classesStyles as any} // 💡 Class bazlı stilleri de tanıtalım
                 // 💡 KRİTİK AYARLAR
-                ignoredStyles={["height", "width", "float", "display"]}
-                dangerouslyDisableStrictValidation={true}
+                ignoredStyles={["height", "width", "float", "display"] as any}
                 renderersProps={{
                   img: {
                     // Web'deki height:auto mantığını mobilde zorla
@@ -565,7 +567,7 @@ export default function BlogDetail() {
                   <Copy size={24} color="#3b82f6" />
                 </View>
                 <Text className="font-bold text-slate-900 text-base">
-                  Bağlantıyı Kopyala
+                  {t("copyLink")}
                 </Text>
               </TouchableOpacity>
             </View>

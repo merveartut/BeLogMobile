@@ -1,3 +1,4 @@
+///home/merve/BeLogMobile/app/_layout.tsx
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import {
   DarkTheme,
@@ -9,6 +10,7 @@ import { Stack, useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import "react-native-reanimated";
+import "../i18n";
 
 import { useColorScheme } from "@/components/useColorScheme";
 import { Share } from "react-native";
@@ -91,6 +93,14 @@ function RootLayoutNav() {
             headerStyle: { backgroundColor: "#f5f3ea" },
             headerTintColor: "#0f172a",
             headerShadowVisible: false,
+          }}
+        />
+
+        <Stack.Screen
+          name="search"
+          options={{
+            headerShown: false, // Varsayılan header'ı kapatıyoruz
+            animation: "fade", // Daha yumuşak bir geçiş
           }}
         />
       </Stack>
